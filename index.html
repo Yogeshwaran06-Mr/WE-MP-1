@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <!-- Document metadata and responsive viewport configuration -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NexHack 2026 — Annual College Technical Symposium &amp; Hackathon Portal featuring workshops, CTF arena, live scoreboard, schedule, and team registration.">
+  <meta name="theme-color" content="#060b18">
+  <title>NexHack 2026 | Technical Symposium &amp; Hackathon</title>
+
+  <!--
+    Pre-paint Theme Initialization Script:
+    Reads the saved theme from localStorage BEFORE CSS paints so users
+    never experience a flash of the wrong color theme on page reload.
+  -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('nexhack-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {
+        /* Fallback gracefully to default dark theme if storage is blocked */
+      }
+    })();
+  </script>
+
+  <!-- Stylesheet link (pure CSS3, zero external frameworks) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Accessibility Skip Link: allows keyboard users to bypass the navbar -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- =====================================================================
+       STICKY NAVIGATION BAR (<header> + <nav> semantic landmarks)
+       Contains brand logo, smooth-scroll links, saved events badge,
+       dark/light theme toggle, and responsive mobile hamburger menu.
+       ===================================================================== -->
+  <header class="site-header" id="site-header">
+    <nav class="navbar container" aria-label="Primary Navigation">
+      <!-- Brand Logo -->
+      <a href="#home" class="brand" aria-label="NexHack 2026 Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <path d="M16 2.5L28 9.4v13.2L16 29.5 4 22.6V9.4L16 2.5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M11 20.5v-9l10 9v-9" stroke="url(#nh-grad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="nh-grad" x1="11" y1="11.5" x2="21" y2="20.5" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22d3ee"/>
+                <stop offset="1" stop-color="#818cf8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">NexHack<span class="brand-year">2026</span></span>
+      </a>
+
+      <!-- Primary Navigation Links -->
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#events" class="nav-link">Events</a></li>
+        <li><a href="#schedule" class="nav-link">Schedule</a></li>
+        <li><a href="#leaderboard" class="nav-link">Leaderboard</a></li>
+        <li><a href="#register" class="nav-link">Register</a></li>
+      </ul>
+
+      <!-- Utility Actions: Saved Events Counter, Theme Toggle, Mobile Menu -->
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="icon-btn saved-btn"
+          id="open-saved-btn"
+          aria-label="View saved events"
+          aria-haspopup="dialog"
+          aria-controls="saved-dialog"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="saved-btn-label">Saved</span>
+          <span class="badge-count" id="saved-count" aria-live="polite">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn theme-btn"
+          id="theme-toggle"
+          aria-label="Switch to light mode"
+          aria-pressed="false"
+          title="Toggle Dark / Light theme"
+        >
+          <!-- Sun icon shown in dark mode -->
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <!-- Moon icon shown in light mode -->
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn menu-btn"
+          id="menu-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-links"
+        >
+          <svg class="icon-menu" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT LANDMARK
+       ===================================================================== -->
+  <main id="main">
+    <!-- -------------------------------------------------------------------
+         1. HERO SECTION
+         Features tagline, live JS countdown timer, key stats, and CTAs.
+         ------------------------------------------------------------------- -->
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <!-- Pure CSS decorative grid & glow layers (hidden from screen readers) -->
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-glow hero-glow-cyan"></div>
+        <div class="hero-glow hero-glow-indigo"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Annual Technical Symposium &amp; National Hackathon</span>
+        </div>
+
+        <h1 id="hero-title" class="hero-title">
+          Build. Break. Ship.<br>
+          Welcome to <span class="gradient-text">NexHack 2026</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Thirty-six hours of high-stakes innovation across AI, Cloud-Native Engineering,
+          Capture The Flag security, and Modern Web Development — hosted by the Department
+          of Computer Science &amp; Engineering.
+        </p>
+
+        <!-- Primary & Secondary Call-To-Action Buttons -->
+        <div class="hero-actions">
+          <a href="#register" class="btn btn-primary btn-lg">
+            <span>Register Your Team</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="#events" class="btn btn-secondary btn-lg">Explore Events</a>
+        </div>
+
+        <!-- Live JavaScript Countdown Timer -->
+        <div class="countdown-card" aria-labelledby="countdown-label">
+          <div class="countdown-header">
+            <span id="countdown-label" class="countdown-label">Hackathon Starts In</span>
+            <span class="countdown-date" id="countdown-target-text">Jan 15, 2027 · 09:00 AM IST</span>
+          </div>
+          <div class="countdown-grid" role="timer" aria-live="off" id="countdown-timer">
+            <div class="time-unit">
+              <span class="time-value" id="cd-days">00</span>
+              <span class="time-name">Days</span>
+            </div>
+            <div class="time-unit">
+              <span class="time-value" id="cd-hours">00</span>
+              <span class="time-name">Hours</span>
+            </div>
+            <div class="time-unit">
+              <span class="time-value" id="cd-minutes">00</span>
+              <span class="time-name">Minutes</span>
+            </div>
+            <div class="time-unit">
+              <span class="time-value" id="cd-seconds">00</span>
+              <span class="time-name">Seconds</span>
+            </div>
+          </div>
+          <p class="countdown-status sr-only" id="countdown-live-msg" aria-live="polite"></p>
+        </div>
+
+        <!-- Key Symposium Highlights Strip (CSS Grid) -->
+        <dl class="hero-stats" aria-label="Event Highlights">
+          <div class="stat-item">
+            <dt>Prize Pool</dt>
+            <dd>₹2.5 Lakhs</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Competitions</dt>
+            <dd>8 Tracks</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Hackers Expected</dt>
+            <dd>500+</dd>
+          </div>
+          <div class="stat-item">
+            <dt>Campus Venue</dt>
+            <dd>Innovation Block</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         2. INTERACTIVE EVENT & WORKSHOP EXPLORER
+         Category filters + dynamically rendered cards with Save/Bookmark.
+         ------------------------------------------------------------------- -->
+    <section class="section" id="events" aria-labelledby="events-title">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-tag">Competitions &amp; Workshops</span>
+          <h2 id="events-title" class="section-title">Explore Events</h2>
+          <p class="section-desc">
+            Filter by track and bookmark the events you want to compete in.
+            Your saved list is stored locally in your browser.
+          </p>
+        </header>
+
+        <!-- Category Filter Buttons Toolbar -->
+        <div class="filter-toolbar" role="toolbar" aria-label="Filter events by category">
+          <div class="filter-pills" id="event-filters">
+            <button type="button" class="filter-pill active" data-category="All" aria-pressed="true">
+              All <span class="pill-count" data-count-for="All">8</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="Hackathon" aria-pressed="false">
+              Hackathon <span class="pill-count" data-count-for="Hackathon">2</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="CTF / Security" aria-pressed="false">
+              CTF / Security <span class="pill-count" data-count-for="CTF / Security">2</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="Web Dev" aria-pressed="false">
+              Web Dev <span class="pill-count" data-count-for="Web Dev">2</span>
+            </button>
+            <button type="button" class="filter-pill" data-category="AI &amp; Cloud" aria-pressed="false">
+              AI &amp; Cloud <span class="pill-count" data-count-for="AI &amp; Cloud">2</span>
+            </button>
+          </div>
+          <p class="filter-meta" id="events-status" aria-live="polite">Showing 8 events</p>
+        </div>
+
+        <!-- Event Cards Grid (populated dynamically by script.js) -->
+        <div class="events-grid" id="events-grid"></div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         3. INTERACTIVE SCHEDULE TIMELINE
+         Accessible tabbed interface toggling cleanly between Day 1 & Day 2.
+         ------------------------------------------------------------------- -->
+    <section class="section section-alt" id="schedule" aria-labelledby="schedule-title">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-tag">Event Timeline</span>
+          <h2 id="schedule-title" class="section-title">Two Days of Pure Code</h2>
+          <p class="section-desc">
+            Switch between Day 1 and Day 2 to explore keynotes, hands-on workshops,
+            mentoring checkpoints, and final demo pitches.
+          </p>
+        </header>
+
+        <!-- Accessible WAI-ARIA Tablist -->
+        <div class="schedule-tabs" role="tablist" aria-label="Symposium Schedule Days">
+          <button
+            type="button"
+            role="tab"
+            id="tab-day1"
+            class="tab-btn active"
+            aria-selected="true"
+            aria-controls="panel-day1"
+            data-day="day1"
+            tabindex="0"
+          >
+            <span class="tab-day">Day 1</span>
+            <span class="tab-date">Fri, Jan 15 · Kickoff &amp; Build</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-day2"
+            class="tab-btn"
+            aria-selected="false"
+            aria-controls="panel-day2"
+            data-day="day2"
+            tabindex="-1"
+          >
+            <span class="tab-day">Day 2</span>
+            <span class="tab-date">Sat, Jan 16 · Finals &amp; Awards</span>
+          </button>
+        </div>
+
+        <!-- Schedule Timeline Panels (rendered dynamically by script.js) -->
+        <div class="schedule-panels">
+          <div id="panel-day1" role="tabpanel" aria-labelledby="tab-day1" class="timeline-panel active"></div>
+          <div id="panel-day2" role="tabpanel" aria-labelledby="tab-day2" class="timeline-panel" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         4. LIVE CTF / HACKATHON SCOREBOARD TABLE
+         Semantic <table> with real-time search, track filter & sort toggle.
+         ------------------------------------------------------------------- -->
+    <section class="section" id="leaderboard" aria-labelledby="leaderboard-title">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-tag">Standings</span>
+          <h2 id="leaderboard-title" class="section-title">Live CTF &amp; Hackathon Scoreboard</h2>
+          <p class="section-desc">
+            Track preliminary qualifier standings across participating colleges.
+            Search teams or toggle point sorting in real time.
+          </p>
+        </header>
+
+        <!-- Search & Sort Controls -->
+        <div class="board-controls">
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            <label for="leaderboard-search" class="sr-only">Search teams, colleges, or tracks</label>
+            <input
+              type="search"
+              id="leaderboard-search"
+              placeholder="Search team, college, or track..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="board-control-group">
+            <label for="leaderboard-track-filter" class="sr-only">Filter scoreboard by track</label>
+            <select id="leaderboard-track-filter" class="select-control">
+              <option value="All">All Tracks</option>
+              <option value="Hackathon">Hackathon</option>
+              <option value="CTF / Security">CTF / Security</option>
+              <option value="Web Dev">Web Dev</option>
+              <option value="AI &amp; Cloud">AI &amp; Cloud</option>
+            </select>
+
+            <button type="button" class="btn btn-secondary sort-btn" id="sort-points-btn" data-order="desc">
+              <span>Sort by Points</span>
+              <span class="sort-indicator" id="sort-indicator" aria-hidden="true">↓ High–Low</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Scroll Wrapper for the Data Table -->
+        <div class="table-card">
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Scoreboard table">
+            <table class="scoreboard-table">
+              <caption class="sr-only">NexHack 2026 live CTF and Hackathon team scoreboard</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="col-rank">Rank</th>
+                  <th scope="col">Team &amp; College</th>
+                  <th scope="col">Track</th>
+                  <th scope="col" class="col-solved">Milestones</th>
+                  <th scope="col" class="col-points" id="th-points" aria-sort="descending">Points</th>
+                </tr>
+              </thead>
+              <tbody id="scoreboard-body">
+                <!-- Rows dynamically rendered by script.js -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <span id="scoreboard-status" aria-live="polite">Showing 10 teams</span>
+            <span class="table-hint">Simulated live qualifier snapshot · Updated automatically</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         5. TEAM REGISTRATION FORM WITH STRICT CLIENT-SIDE VALIDATION
+         Uses novalidate so our custom ES6 validation displays crisp inline
+         messages and saves valid entries to localStorage.
+         ------------------------------------------------------------------- -->
+    <section class="section section-alt" id="register" aria-labelledby="register-title">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-tag">Join the Arena</span>
+          <h2 id="register-title" class="section-title">Team Registration</h2>
+          <p class="section-desc">
+            Secure your squad's slot at NexHack 2026. All fields undergo strict
+            real-time validation before generating your unique pass ID.
+          </p>
+        </header>
+
+        <div class="register-layout">
+          <!-- Left Sidebar: Guidelines & Saved Local Registrations -->
+          <aside class="register-info" aria-label="Registration guidelines and recent entries">
+            <div class="info-card">
+              <h3>Before You Submit</h3>
+              <ul class="checklist">
+                <li>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span>Teams may have <strong>1 to 4 members</strong> from the same or different colleges.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span>Use a valid <strong>academic email</strong> (<code>.edu</code>, <code>.ac.in</code>, <code>.edu.in</code>).</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span>Bring a valid college ID card for check-in at the Innovation Block.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5"/>
+                  </svg>
+                  <span>Zero registration fee for shortlisted student teams.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="info-card saved-regs-card">
+              <div class="saved-regs-header">
+                <h3>Your Registrations</h3>
+                <span class="mini-badge" id="reg-count-badge">0</span>
+              </div>
+              <div id="recent-registrations" class="recent-regs-list">
+                <p class="empty-muted">No teams registered from this browser yet.</p>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Column: Interactive Registration Form -->
+          <div class="form-card">
+            <form id="registration-form" novalidate>
+              <div class="form-grid">
+                <!-- Team Name -->
+                <div class="form-group">
+                  <label for="team-name">Team Name <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="team-name"
+                    name="teamName"
+                    placeholder="e.g., CyberPhoenix"
+                    autocomplete="organization"
+                    required
+                    aria-describedby="team-name-hint team-name-error"
+                  >
+                  <span class="field-hint" id="team-name-hint">3–40 characters (letters, numbers, spaces, hyphens).</span>
+                  <span class="field-error" id="team-name-error" role="alert"></span>
+                </div>
+
+                <!-- Team Leader Name -->
+                <div class="form-group">
+                  <label for="leader-name">Team Leader Name <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="leader-name"
+                    name="leaderName"
+                    placeholder="e.g., Aarav Sharma"
+                    autocomplete="name"
+                    required
+                    aria-describedby="leader-name-error"
+                  >
+                  <span class="field-hint">Alphabets and spaces only (min. 3 characters).</span>
+                  <span class="field-error" id="leader-name-error" role="alert"></span>
+                </div>
+
+                <!-- College Email -->
+                <div class="form-group">
+                  <label for="college-email">College Email <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="email"
+                    id="college-email"
+                    name="collegeEmail"
+                    placeholder="aarav@college.edu"
+                    autocomplete="email"
+                    required
+                    aria-describedby="college-email-hint college-email-error"
+                  >
+                  <span class="field-hint" id="college-email-hint">Must end in .edu, .ac.in, .edu.in, or .edu.&lt;cc&gt;</span>
+                  <span class="field-error" id="college-email-error" role="alert"></span>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="form-group">
+                  <label for="phone-number">Phone Number <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="tel"
+                    id="phone-number"
+                    name="phoneNumber"
+                    placeholder="9876543210"
+                    inputmode="numeric"
+                    maxlength="10"
+                    autocomplete="tel-national"
+                    required
+                    aria-describedby="phone-number-hint phone-number-error"
+                  >
+                  <span class="field-hint" id="phone-number-hint">Exact 10-digit mobile number (digits only).</span>
+                  <span class="field-error" id="phone-number-error" role="alert"></span>
+                </div>
+
+                <!-- Track Selection -->
+                <div class="form-group">
+                  <label for="track-select">Competition Track <span class="req" aria-hidden="true">*</span></label>
+                  <select
+                    id="track-select"
+                    name="track"
+                    required
+                    aria-describedby="track-select-error"
+                  >
+                    <option value="">-- Select a Track --</option>
+                    <option value="Hackathon">Hackathon (36h Product Sprint)</option>
+                    <option value="CTF / Security">CTF / Security (ZeroDay Arena)</option>
+                    <option value="Web Dev">Web Dev (Frontend &amp; API Jam)</option>
+                    <option value="AI &amp; Cloud">AI &amp; Cloud (GenAI &amp; DevOps)</option>
+                  </select>
+                  <span class="field-error" id="track-select-error" role="alert"></span>
+                </div>
+
+                <!-- Team Size (1 - 4) -->
+                <div class="form-group">
+                  <label for="team-size">Team Size (1–4) <span class="req" aria-hidden="true">*</span></label>
+                  <div class="number-stepper">
+                    <button type="button" class="stepper-btn" id="size-dec" aria-label="Decrease team size">−</button>
+                    <input
+                      type="number"
+                      id="team-size"
+                      name="teamSize"
+                      min="1"
+                      max="4"
+                      step="1"
+                      value="2"
+                      required
+                      aria-describedby="team-size-error"
+                    >
+                    <button type="button" class="stepper-btn" id="size-inc" aria-label="Increase team size">+</button>
+                  </div>
+                  <span class="field-hint">Solo (1) up to a squad of 4 members.</span>
+                  <span class="field-error" id="team-size-error" role="alert"></span>
+                </div>
+              </div>
+
+              <!-- Submit Action -->
+              <div class="form-footer">
+                <p class="form-note">Saved securely in browser <code>localStorage</code> for demo review.</p>
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-reg-btn">
+                  <span>Complete Registration</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FOOTER LANDMARK
+       Quick links, campus contact details, and Back-to-Top button.
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <a href="#home" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                <path d="M16 2.5L28 9.4v13.2L16 29.5 4 22.6V9.4L16 2.5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M11 20.5v-9l10 9v-9" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="brand-text">NexHack<span class="brand-year">2026</span></span>
+          </a>
+          <p class="footer-tagline">
+            Empowering student builders, security researchers, and innovators to ship
+            real-world technology in 36 hours.
+          </p>
+        </div>
+
+        <!-- Quick Links Column -->
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="#home">Home &amp; Countdown</a></li>
+            <li><a href="#events">Events &amp; Workshops</a></li>
+            <li><a href="#schedule">2-Day Schedule</a></li>
+            <li><a href="#leaderboard">Live Scoreboard</a></li>
+            <li><a href="#register">Team Registration</a></li>
+          </ul>
+        </div>
+
+        <!-- Campus Contact Column -->
+        <div class="footer-col">
+          <h3>Campus Contact</h3>
+          <address class="contact-list">
+            <p>Innovation Block, Block C<br>Department of Computer Science &amp; Engineering<br>National Institute of Technology Campus</p>
+            <p><a href="mailto:nexhack2026@campus.edu">nexhack2026@campus.edu</a></p>
+            <p><a href="tel:+919876543210">+91 98765 43210</a></p>
+          </address>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 NexHack Symposium Portal · Built with pure HTML5, CSS3 &amp; Vanilla JS.</p>
+        <button type="button" class="btn btn-secondary btn-sm back-to-top-inline" id="footer-top-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5M5 12l7-7 7 7"/>
+          </svg>
+          <span>Back to Top</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Back-to-Top Button (appears after scrolling past hero) -->
+  <button type="button" class="fab-top" id="fab-top" aria-label="Scroll back to top" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+  </button>
+
+  <!-- =====================================================================
+       NATIVE <dialog> MODALS
+       Built-in accessible focus trapping & ESC dismissal without libraries.
+       ===================================================================== -->
+  <!-- 1. Saved Events Drawer/Modal -->
+  <dialog id="saved-dialog" class="modal" aria-labelledby="saved-dialog-title">
+    <div class="modal-surface">
+      <header class="modal-header">
+        <h2 id="saved-dialog-title">My Saved Events</h2>
+        <button type="button" class="icon-btn" id="close-saved-btn" aria-label="Close saved events modal">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"/>
+            <line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </header>
+      <div class="modal-body" id="saved-events-list">
+        <!-- Populated dynamically by script.js -->
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-saved-btn">Clear All</button>
+        <button type="button" class="btn btn-primary btn-sm" id="done-saved-btn">Done</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 2. Registration Confirmation Modal -->
+  <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-dialog-title">
+    <div class="modal-surface confirm-surface">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+      </div>
+      <h2 id="confirm-dialog-title">Registration Confirmed!</h2>
+      <p class="confirm-subtitle">Your team pass has been generated and saved locally.</p>
+
+      <div class="reg-id-box">
+        <span class="reg-id-label">Unique Registration ID</span>
+        <div class="reg-id-row">
+          <code id="confirm-reg-id" class="reg-id-value">NXH-2026-0000</code>
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-id-btn">Copy ID</button>
+        </div>
+      </div>
+
+      <dl class="confirm-details" id="confirm-details">
+        <!-- Summary rows populated dynamically -->
+      </dl>
+
+      <footer class="modal-footer confirm-footer">
+        <button type="button" class="btn btn-primary" id="close-confirm-btn">Awesome, Got It</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Live Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main JavaScript file (deferred for non-blocking HTML parsing) -->
+  <script src="script.js" defer></script>
+</body>
+</html>
